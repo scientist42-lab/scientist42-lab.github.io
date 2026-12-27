@@ -120,7 +120,7 @@
       </table>
     </div>
 
-    <pre><code># Hugging Face: https://huggingface.co/Scientist42/gemma-4-26B-A4B-it-mtp-dpace-v3-bal65k-Q4_0-GGUF
+    <pre><code># HF: huggingface.co/Scientist42/gemma-4-26B-A4B-it-mtp-dpace-v3-bal65k-Q4_0-GGUF
 llama-server \
   -m ./gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf \
   -md ./mtp-gemma-4-26B-dpace-v3-d2t-bal65k-Q4_0.gguf \
@@ -144,11 +144,12 @@ llama-server \
       <figcaption>Qwen4-35B-A3B full-256 Q4_0-outQ8 drafter (1.3 GiB) vs stock 1.9 GiB Q8_0 across 128 to 112K context on 1x RTX 3090.</figcaption>
     </figure>
 
-    <pre><code># Hugging Face: https://huggingface.co/Scientist42/Qwen4-35B-A3B-mtp-full256-opd-Q4_0-GGUF
+    <pre><code># HF: huggingface.co/Scientist42/Qwen4-35B-A3B-mtp-full256-opd-Q4_0-GGUF
 llama-server \
   -m ./Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
   -md ./mtp-Qwen4-35B-A3B-full256-opd-Q4_0-outQ8.gguf \
-  --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0 --spec-draft-n-ubatch 32 \
+  --spec-type draft-mtp --spec-draft-n-max 3 \
+  --spec-draft-p-min 0 --spec-draft-n-ubatch 32 \
   -ngl 99 -ngld 99 -fa on -ctk q8_0 -ctv q8_0 -ctkd q8_0 -ctvd q8_0 \
   -c 65536 --jinja --port 8080</code></pre>
     <p><strong>Limits:</strong> Keep fixed <code>K=3</code> (<code>--spec-draft-p-min 0</code>) up to <code>64K</code> to avoid a pre-existing Qwen4 variable-batch CUDA-graph hang present on both plain and stock runs. The smaller <code>1.2 GiB Q4_0-outQ6K</code> variant was not separately swept at <code>64K</code>.</p>
