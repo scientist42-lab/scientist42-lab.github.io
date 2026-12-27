@@ -191,7 +191,7 @@ llama-server \
 
     <h2>Pre-Upload Sanity Check: <code>rooflab drafter-audit</code></h2>
     <p>
-      Header mismatches (like a smaller <code>context_length</code>, misaligned <code>d2t</code> sidecar sizes, or tokenizer drift) are easy to miss during conversion. In <a href="/rooflab/">rooflab v0.6.6</a>, you can audit any target + draft GGUF pair with 0 MiB VRAM before publishing:
+      Header mismatches (like a smaller <code>context_length</code>, misaligned <code>d2t</code> sidecar sizes, or tokenizer drift) are easy to miss during conversion. In <a href="/rooflab/">rooflab</a> (v0.6.6+), you can audit any target + draft GGUF pair with 0 MiB VRAM before publishing:
     </p>
     <pre><code>pip install rooflab
 rooflab drafter-audit \

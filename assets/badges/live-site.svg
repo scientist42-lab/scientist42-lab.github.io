@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="20" role="img" aria-label="Live Site: scientist42-lab.github.io">
+  <title>Live Site: scientist42-lab.github.io</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r">
+    <rect width="202" height="20" rx="3" fill="#fff"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="59" height="20" fill="#555"/>
+    <rect x="59" width="143" height="20" fill="#0f4c81"/>
+    <rect width="202" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text aria-hidden="true" x="295" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="494">Live Site</text>
+    <text x="295" y="140" transform="scale(.1)" fill="#fff" textLength="494">Live Site</text>
+    <text aria-hidden="true" x="1305" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="1332">scientist42-lab.github.io</text>
+    <text x="1305" y="140" transform="scale(.1)" fill="#fff" textLength="1332">scientist42-lab.github.io</text>
+  </g>
+</svg>

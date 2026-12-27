@@ -29,7 +29,7 @@
         "name": "rooflab",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
-        "softwareVersion": "0.6.6",
+        "softwareVersion": "0.7.0",
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://scientist42-lab.github.io/rooflab/",
         "downloadUrl": "https://pypi.org/project/rooflab/",
@@ -77,13 +77,13 @@
 
     <h1>rooflab: GPU Roofline, Telemetry &amp; LLM Inference Benchmark CLI</h1>
     <p class="lead">
-      A zero-dependency Python 3.10+ toolkit (MIT license, currently v0.6.6) for measuring physical memory bandwidth limits, diagnosing OS and driver traps, auditing GGUF drafters, and running counterbalanced cross-engine A/B benchmarks across <code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>, <code>Ollama</code>, and <code>MLX</code>.
+      A zero-dependency Python 3.10+ toolkit (MIT license, currently v0.7.0) for measuring physical memory bandwidth limits, diagnosing OS and driver traps, auditing GGUF drafters, and running counterbalanced cross-engine A/B benchmarks across <code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>, <code>Ollama</code>, and <code>MLX</code>.
     </p>
 
     <div class="social-row">
       <a class="pill" href="https://github.com/scientist42-lab/rooflab">GitHub Repository</a>
-      <a class="pill" href="https://pypi.org/project/rooflab/">PyPI: rooflab v0.6.6</a>
-      <a class="pill" href="https://github.com/scientist42-lab/rooflab/releases/tag/v0.6.6">Release Notes</a>
+      <a class="pill" href="https://pypi.org/project/rooflab/">PyPI: rooflab v0.7.0</a>
+      <a class="pill" href="https://github.com/scientist42-lab/rooflab/releases/tag/v0.7.0">Release Notes</a>
       <a class="pill" href="https://youtu.be/xHBqzhUZVqg">Video Walkthrough</a>
     </div>
 
@@ -95,9 +95,9 @@ uvx rooflab fit --profile auto
 # Or install permanently from PyPI (0 third-party dependencies)
 pip install rooflab</code></pre>
 
-    <h2>Core Commands in v0.6.6</h2>
+    <h2>Core Commands in v0.7.0</h2>
     <div class="table-wrap">
-      <table>
+      <table class="cmd-table">
         <thead>
           <tr>
             <th>Command</th>
@@ -108,11 +108,11 @@ pip install rooflab</code></pre>
         <tbody>
           <tr>
             <td><code>rooflab doctor</code></td>
-            <td>Read-only check for NVIDIA P2 memory-clock clamps, GDDR6X Field 82 junction thermals, PCIe link downgrades, ReBAR/BAR1, AMD TTM pool caps, <code>vm.swappiness</code>, Apple <code>iogpu.wired_limit_mb</code>, and host swap.</td>
+            <td>Read-only check for NVIDIA P2 memory-clock clamps, GDDR6X Field 82 junction thermals, PCIe link downgrades (idle P8 ASPM aware), ReBAR/BAR1, AMD TTM pool caps, <code>vm.swappiness</code>, Apple <code>iogpu.wired_limit_mb</code>, and host swap.</td>
             <td>&lt; 2 s, no root</td>
           </tr>
           <tr>
-            <td><code>rooflab doctor --check-cmd "..."</code></td>
+            <td><code>rooflab doctor --check-cmd</code></td>
             <td>Static lint of a <code>llama-server</code> / <code>llama-bench</code> launch line for silent FlashAttention fallback (quantized KV without <code>-fa on</code>, mixed <code>-ctk != -ctv</code>, sparse <code>q8_0</code> dense fallback) and buffered UMA loading (<code>-lm dio</code>).</td>
             <td>&lt; 0.1 s, offline</td>
           </tr>
@@ -130,6 +130,11 @@ pip install rooflab</code></pre>
             <td><code>rooflab shootout</code></td>
             <td>Counterbalanced AB/BA cross-engine benchmark over any two OpenAI-compatible servers (<code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>, custom engines) with exact permutation p-values, <code>J/tok</code>, peak VRAM, <code>VmSwap</code>, and parity disqualification.</td>
             <td>Live HTTP endpoints</td>
+          </tr>
+          <tr>
+            <td><code>rooflab stats</code> / <code>doe pb</code></td>
+            <td>Measurement Rigor v2 statistical gates: AA noise-floor calibration (<code>--release-policy</code>), speculative <code>t_step</code> / <code>tau</code> decomposition, paired question-level non-inferiority, and folded Plackett-Burman patch screening.</td>
+            <td>&lt; 0.2 s, offline</td>
           </tr>
           <tr>
             <td><code>rooflab probe</code></td>
@@ -188,7 +193,7 @@ pip install rooflab</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Scientist42 | rooflab v0.6.6 (MIT)</span>
+      <span>Scientist42 | rooflab v0.7.0 (MIT)</span>
       <span><a href="/">Home</a> | <a href="https://github.com/scientist42-lab/rooflab">GitHub</a> | <a href="https://pypi.org/project/rooflab/">PyPI</a></span>
     </div>
   </footer>

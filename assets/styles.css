@@ -295,6 +295,13 @@ tr:last-child td {
   border-bottom: none;
 }
 
+@media (min-width: 640px) {
+  .cmd-table td:first-child,
+  .cmd-table td:last-child {
+    white-space: nowrap;
+  }
+}
+
 figure {
   margin: 22px 0;
 }

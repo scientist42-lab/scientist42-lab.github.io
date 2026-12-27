@@ -118,7 +118,7 @@ echo performance | sudo tee /sys/firmware/acpi/platform_profile</code></pre>
       <li>Using quantized KV on sparse/QSA attention layers where ROCm/UMA falls back to dense unfused attention.</li>
     </ul>
     <p>
-      <a href="/rooflab/">rooflab v0.6.6</a> checks both host UMA sysfs settings and your exact <code>llama-server</code> command line before you launch:
+      <a href="/rooflab/">rooflab</a> (v0.6.6+) checks both host UMA sysfs settings and your exact <code>llama-server</code> command line before you launch:
     </p>
     <pre><code>uvx rooflab doctor --check-cmd \
   "llama-server -m model.gguf -ngl 99 -lm dio -fa on -ctk q8_0 -ctv q8_0 -c 32768"</code></pre>
