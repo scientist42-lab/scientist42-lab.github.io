@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rooflab: GPU Roofline, Telemetry &amp; LLM Inference Benchmark CLI | Scientist42</title>
+  <meta name="description" content="rooflab is a zero-dependency Python CLI for GPU/CPU roofline audits, NVML/ROCm trap diagnostics, pre-upload GGUF drafter audits, and counterbalanced A/B LLM benchmarks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://scientist42-lab.github.io/rooflab/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Scientist42">
+  <meta property="og:title" content="rooflab: GPU Roofline, Telemetry &amp; LLM Inference Benchmark CLI">
+  <meta property="og:description" content="Find out in 5 seconds if P2 clamps, GDDR6X throttling, PCIe downgrades, AMD TTM caps, or silent FlashAttention fallbacks are bottlenecking your local LLM inference.">
+  <meta property="og:url" content="https://scientist42-lab.github.io/rooflab/">
+  <meta property="og:image" content="https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@scientist42lab">
+  <meta name="twitter:title" content="rooflab: GPU Roofline, Telemetry &amp; LLM Inference Benchmark CLI">
+  <meta name="twitter:description" content="Zero-dependency GPU/CPU roofline diagnostics, energy telemetry (J/tok), and counterbalanced A/B benchmarking for llama.cpp, vLLM, SGLang, Ollama, and MLX.">
+  <meta name="twitter:image" content="https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/rooflab-logo.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "rooflab",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+        "softwareVersion": "0.6.6",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://scientist42-lab.github.io/rooflab/",
+        "downloadUrl": "https://pypi.org/project/rooflab/",
+        "codeRepository": "https://github.com/scientist42-lab/rooflab",
+        "description": "Zero-dependency Python CLI for GPU and CPU roofline modeling, hardware trap diagnostics (P2 clock clamps, GDDR6X thermals, AMD TTM, Apple wired limits), pre-upload GGUF drafter auditing, and counterbalanced A/B LLM inference benchmarking across llama.cpp, vLLM, SGLang, Ollama, and MLX.",
+        "author": {
+          "@type": "Person",
+          "@id": "https://scientist42-lab.github.io/#person",
+          "name": "Scientist42",
+          "url": "https://scientist42-lab.github.io/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Scientist42", "item": "https://scientist42-lab.github.io/"},
+          {"@type": "ListItem", "position": 2, "name": "rooflab", "item": "https://scientist42-lab.github.io/rooflab/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/images/rooflab-logo.svg" alt="rooflab logo" width="28" height="28">
+        <span>Scientist42</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/rooflab/" aria-current="page">rooflab CLI</a>
+        <a href="/articles/lossless-speculative-drafters-llamacpp/">Drafters</a>
+        <a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">Strix Halo</a>
+        <a href="/articles/why-local-llm-benchmarks-lie/">Benchmark Physics</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Scientist42</a><span>/</span><span>rooflab</span>
+    </nav>
+
+    <h1>rooflab: GPU Roofline, Telemetry &amp; LLM Inference Benchmark CLI</h1>
+    <p class="lead">
+      A zero-dependency Python 3.10+ toolkit (MIT license, currently v0.6.6) for measuring physical memory bandwidth limits, diagnosing OS and driver traps, auditing GGUF drafters, and running counterbalanced cross-engine A/B benchmarks across <code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>, <code>Ollama</code>, and <code>MLX</code>.
+    </p>
+
+    <div class="social-row">
+      <a class="pill" href="https://github.com/scientist42-lab/rooflab">GitHub Repository</a>
+      <a class="pill" href="https://pypi.org/project/rooflab/">PyPI: rooflab v0.6.6</a>
+      <a class="pill" href="https://github.com/scientist42-lab/rooflab/releases/tag/v0.6.6">Release Notes</a>
+      <a class="pill" href="https://youtu.be/xHBqzhUZVqg">Video Walkthrough</a>
+    </div>
+
+    <h2>Quickstart (Zero Install or PyPI)</h2>
+    <pre><code># Run immediately without installing dependencies
+uvx rooflab doctor
+uvx rooflab fit --profile auto
+
+# Or install permanently from PyPI (0 third-party dependencies)
+pip install rooflab</code></pre>
+
+    <h2>Core Commands in v0.6.6</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What It Measures or Checks</th>
+            <th>Runtime / Requirements</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>rooflab doctor</code></td>
+            <td>Read-only check for NVIDIA P2 memory-clock clamps, GDDR6X Field 82 junction thermals, PCIe link downgrades, ReBAR/BAR1, AMD TTM pool caps, <code>vm.swappiness</code>, Apple <code>iogpu.wired_limit_mb</code>, and host swap.</td>
+            <td>&lt; 2 s, no root</td>
+          </tr>
+          <tr>
+            <td><code>rooflab doctor --check-cmd "..."</code></td>
+            <td>Static lint of a <code>llama-server</code> / <code>llama-bench</code> launch line for silent FlashAttention fallback (quantized KV without <code>-fa on</code>, mixed <code>-ctk != -ctv</code>, sparse <code>q8_0</code> dense fallback) and buffered UMA loading (<code>-lm dio</code>).</td>
+            <td>&lt; 0.1 s, offline</td>
+          </tr>
+          <tr>
+            <td><code>rooflab fit</code></td>
+            <td>Exact active weight bytes per token, KV cache growth, and bandwidth roofline ceiling from a local GGUF or Hugging Face repo ID.</td>
+            <td>&lt; 0.2 s, 0 MiB VRAM</td>
+          </tr>
+          <tr>
+            <td><code>rooflab drafter-audit</code></td>
+            <td>Pre-upload GGUF gate checking <code>draft.context_length &gt;= target.context_length</code>, <code>d2t</code> alignment (standalone vs sidecar), vocab parity, SHA-256, and README hygiene.</td>
+            <td>&lt; 1 s, 0 MiB VRAM</td>
+          </tr>
+          <tr>
+            <td><code>rooflab shootout</code></td>
+            <td>Counterbalanced AB/BA cross-engine benchmark over any two OpenAI-compatible servers (<code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>, custom engines) with exact permutation p-values, <code>J/tok</code>, peak VRAM, <code>VmSwap</code>, and parity disqualification.</td>
+            <td>Live HTTP endpoints</td>
+          </tr>
+          <tr>
+            <td><code>rooflab probe</code></td>
+            <td>Detects silicon telemetry and measures true memory/PCIe bandwidth beyond L2/MALL cache knees; supports <code>--submit-url</code> to contribute privacy-scrubbed hardware profiles.</td>
+            <td>2-20 s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="/assets/images/rooflab-rtx3090-decode-limits.png"
+           alt="Measured RTX 3090 decode throughput comparing stock llama.cpp against rooflab CUDA patches and physical memory-bandwidth ceilings across multiple models"
+           width="2900" height="2360" loading="lazy">
+      <figcaption>RTX 3090 comparison of stock llama.cpp, optional rooflab 0-spill CUDA kernels, and measured physical memory-bandwidth limits. The engine-agnostic Python CLI works independently of the optional CUDA patchset.</figcaption>
+    </figure>
+
+    <h2>Verified Silicon Matrix (Measured Baselines)</h2>
+    <p>Every entry in <code>profiles/</code> comes from live silicon probes rather than datasheet estimates:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hardware</th>
+            <th>Arch</th>
+            <th>Memory / L2</th>
+            <th>Measured GPU BW (GB/s)</th>
+            <th>PCIe D2H (GB/s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>NVIDIA B300 SXM6 PC</td><td><code>sm_103</code></td><td>L2 126 MiB</td><td>5,664.1</td><td>56.4</td></tr>
+          <tr><td>NVIDIA H200</td><td><code>sm_90</code></td><td>L2 60 MiB</td><td>3,998.6</td><td>54.4</td></tr>
+          <tr><td>NVIDIA H100 80GB HBM3</td><td><code>sm_90</code></td><td>L2 50 MiB</td><td>2,952.7</td><td>42.1</td></tr>
+          <tr><td>NVIDIA A100-SXM4-80GB</td><td><code>sm_80</code></td><td>79.3 GiB / L2 40 MiB</td><td>1,717.1</td><td>13.2</td></tr>
+          <tr><td>NVIDIA GeForce RTX 5090</td><td><code>sm_120</code></td><td>L2 96 MiB</td><td>1,671.2</td><td>56.4</td></tr>
+          <tr><td>NVIDIA GeForce RTX 4090</td><td><code>sm_89</code></td><td>L2 72 MiB</td><td>946.0</td><td>26.3</td></tr>
+          <tr><td>NVIDIA GeForce RTX 3090</td><td><code>sm_86</code></td><td>L2 6 MiB</td><td>862.3</td><td>2.9 (eGPU / TB3 host)</td></tr>
+          <tr><td>AMD Radeon 8060S (Strix Halo)</td><td><code>gfx1151</code></td><td>124.0 GiB UMA / 32 MiB MALL</td><td>225.0</td><td>70.2</td></tr>
+          <tr><td>NVIDIA Quadro P1000</td><td><code>sm_61</code></td><td>3.9 GiB</td><td>88.1</td><td>13.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><strong>Scope and honesty note:</strong> The core <code>rooflab</code> Python CLI (<code>doctor</code>, <code>fit</code>, <code>probe</code>, <code>drafter-audit</code>, <code>shootout</code>, <code>stats ab</code>, <code>live</code>) is 100% engine-agnostic and zero-dependency. Optional 0-spill CUDA kernels for <code>llama.cpp</code> (<code>sm_80</code> to <code>sm_120</code>) are shipped separately as patches, Docker images (<code>ghcr.io/scientist42-lab/rooflab-llamacpp:cuda</code>), and Linux tarballs. Disproven ideas and reverted kernels stay documented next to wins in the repository ledger.</p>
+    </div>
+
+    <h2>Related Field Guides</h2>
+    <ul>
+      <li><a href="/articles/lossless-speculative-drafters-llamacpp/">Lossless Speculative Drafters for Gemma-4-26B, Qwen4-35B &amp; Chandra-OCR-2 in llama.cpp</a></li>
+      <li><a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">AMD Strix Halo (gfx1151) llama.cpp Traps: 32 MiB MALL, TTM, -lm dio &amp; FlashAttention</a></li>
+      <li><a href="/articles/why-local-llm-benchmarks-lie/">Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling &amp; Counterbalanced A/B</a></li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Scientist42 | rooflab v0.6.6 (MIT)</span>
+      <span><a href="/">Home</a> | <a href="https://github.com/scientist42-lab/rooflab">GitHub</a> | <a href="https://pypi.org/project/rooflab/">PyPI</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AMD Strix Halo (gfx1151) llama.cpp Traps: 32 MiB MALL, TTM, -lm dio &amp; FlashAttention | Scientist42</title>
+  <meta name="description" content="Live-silicon AMD Strix Halo (gfx1151, Radeon 8060S) measurements for llama.cpp: 32 MiB MALL cliff, Linux TTM 112 GiB pool, -lm dio Direct I/O, HIP dispatch gaps, and silent FlashAttention fallbacks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://scientist42-lab.github.io/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Scientist42">
+  <meta property="og:title" content="AMD Strix Halo (gfx1151) llama.cpp Traps: 32 MiB MALL, TTM, -lm dio &amp; FlashAttention">
+  <meta property="og:description" content="Measured Radeon 8060S memory hierarchy, Linux TTM configuration, Direct I/O (-lm dio), and catching silent FlashAttention fallbacks with rooflab doctor.">
+  <meta property="og:url" content="https://scientist42-lab.github.io/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@scientist42lab">
+  <meta name="twitter:title" content="AMD Strix Halo (gfx1151) llama.cpp Performance Traps">
+  <meta name="twitter:description" content="Measured 32 MiB MALL cliff, TTM pool caps, -lm dio Direct I/O, and silent FlashAttention fallback checks on AMD Strix Halo.">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/rooflab-logo.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "AMD Strix Halo (gfx1151) llama.cpp Traps: 32 MiB MALL, TTM, -lm dio & Silent FlashAttention Fallbacks",
+        "description": "Live-silicon hardware counter measurements and Linux/llama.cpp tuning checklist for AMD Strix Halo (Ryzen AI Max+ 395, Radeon 8060S gfx1151, 128 GiB LPDDR5X-8000 UMA).",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "url": "https://scientist42-lab.github.io/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/",
+        "mainEntityOfPage": "https://scientist42-lab.github.io/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/",
+        "author": {
+          "@type": "Person",
+          "@id": "https://scientist42-lab.github.io/#person",
+          "name": "Scientist42",
+          "url": "https://scientist42-lab.github.io/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Scientist42", "item": "https://scientist42-lab.github.io/"},
+          {"@type": "ListItem", "position": 2, "name": "AMD Strix Halo (gfx1151) Traps", "item": "https://scientist42-lab.github.io/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/images/rooflab-logo.svg" alt="Scientist42 logo" width="28" height="28">
+        <span>Scientist42</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/rooflab/">rooflab CLI</a>
+        <a href="/articles/lossless-speculative-drafters-llamacpp/">Drafters</a>
+        <a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/" aria-current="page">Strix Halo</a>
+        <a href="/articles/why-local-llm-benchmarks-lie/">Benchmark Physics</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Scientist42</a><span>/</span><span>AMD Strix Halo (gfx1151) Traps</span>
+    </nav>
+
+    <h1>AMD Strix Halo (gfx1151) llama.cpp Traps: 32 MiB MALL, TTM, -lm dio &amp; Silent FlashAttention Fallbacks</h1>
+    <p class="meta-line">By <a href="/">Scientist42</a> | Published 2026-12-27 | Hardware: Ryzen AI Max+ 395, Radeon 8060S (gfx1151, 128 GiB LPDDR5X-8000)</p>
+
+    <p class="lead">
+      AMD Strix Halo packs 16 Zen 5 cores, 40 RDNA 3.5 Compute Units, 2 MiB GPU L2, a 32 MiB shared MALL cache, and 128 GiB of unified LPDDR5X-8000 (<code>256.0 GB/s</code> theoretical, <code>237.46 GB/s</code> peak HIP STREAM read). Running 26B to 95B MoE models smoothly on Linux requires avoiding five concrete memory, counter, and launch-flag traps.
+    </p>
+
+    <h2>Trap 1: The 32 MiB MALL Illusion (and Misleading GPU Counters)</h2>
+    <p>
+      <strong>Concrete worked example:</strong> On a discrete GPU, L2 misses go straight to VRAM. On Strix Halo, GPU L2 misses cross the Data Fabric into a <strong>32 MiB MALL</strong> shared with the CPU before touching LPDDR5X. Measured on Linux 7.3.9 + ROCm 10.2 in <a href="https://github.com/scientist42-lab/strix-halo-silicon-atlas">strix-halo-silicon-atlas</a>:
+    </p>
+    <ul>
+      <li>A normal cached read of a <code>16 MiB</code> buffer runs at <strong><code>986.8 GB/s</code></strong> (<code>98.8%</code> MALL hit rate).</li>
+      <li>Reading the exact same <code>16 MiB</code> buffer with <code>__builtin_nontemporal_load</code> (emitting the <code>dlc</code> modifier, not <code>slc</code>) drops MALL hit rate to <strong><code>0.5%</code></strong> and measures true LPDDR5X speed: <strong><code>215.7 GB/s</code></strong>.</li>
+      <li>Standard GPU cache counters (<code>GL2C_EA_RDREQ_DRAM</code>) sit upstream of MALL and cannot separate those two regimes; the Linux Data Fabric PMU (<code>amd_df</code> across 16 Coherent Slaves) can.</li>
+    </ul>
+    <p>
+      <strong>Practical rule:</strong> Any bandwidth microbenchmark with a working set below <code>32 MiB</code> measures MALL SRAM instead of DRAM. Always size bandwidth probes above <code>64 MiB</code> (<code>rooflab probe --engine</code> enforces this automatically).
+    </p>
+
+    <h2>Trap 2: Linux TTM 50% RAM Cap &amp; BIOS Static Carve-Out</h2>
+    <p>
+      By default, Linux TTM caps GPU-allocatable unified memory at <code>~50%</code> of physical RAM (<code>~64 GiB</code> on a 128 GiB machine), causing large models to OOM even when half the memory is free. Keep BIOS UMA Frame Buffer Size small (<code>512 MiB</code> to <code>4 GiB</code>) so Linux is not starved, set <code>platform_profile</code> to <code>performance</code>, and unlock ~112 GiB dynamically via GRUB (Linux &gt;= 6.12):
+    </p>
+    <pre><code># /etc/default/grub (GRUB_CMDLINE_LINUX_DEFAULT)
+ttm.pages_limit=29360128 ttm.page_pool_size=29360128
+
+# Unlock sustained STAPM envelope (read-only check first via `rooflab doctor`)
+echo performance | sudo tee /sys/firmware/acpi/platform_profile</code></pre>
+
+    <h2>Trap 3: Buffered mmap Double-Residency vs Direct I/O (<code>-lm dio</code>)</h2>
+    <p>
+      On unified memory, default <code>mmap</code> or buffered <code>-lm none</code> reads can leave a duplicate copy of a 50-90 GiB GGUF sitting in the Linux OS page cache while the GPU holds a second copy in GTT, triggering swap storms or aggressive reclaim. On modern <code>llama.cpp</code>, prefer Direct I/O (<code>-lm dio</code>) on AMD UMA and keep host reclaim calm (<code>vm.swappiness</code> low, <code>vm.watermark_boost_factor=0</code>).
+    </p>
+    <p>
+      <strong>Shared-bus contention:</strong> CPU cores and the 40-CU GPU share the same 256-bit LPDDR5X controller. Hybrid CPU+GPU splits hurt both sides simultaneously; keep <code>-ngl 99</code> whenever the model fits in GTT.
+    </p>
+
+    <h2>Trap 4: Silent FlashAttention Fallbacks on Quantized KV</h2>
+    <p>
+      One of the easiest ways to lose 30-60% of long-context speed without noticing is passing a KV quantization flag that silently disables FlashAttention on ROCm or Vulkan:
+    </p>
+    <ul>
+      <li>Passing <code>-ctk q8_0 -ctv q8_0</code> without explicit <code>-fa on</code>.</li>
+      <li>Mixing mismatched KV types (<code>-ctk != -ctv</code>, e.g. <code>q8_0</code> / <code>q4_0</code>) on backends that lack mixed-precision FA kernels.</li>
+      <li>Using quantized KV on sparse/QSA attention layers where ROCm/UMA falls back to dense unfused attention.</li>
+    </ul>
+    <p>
+      <a href="/rooflab/">rooflab v0.6.6</a> checks both host UMA sysfs settings and your exact <code>llama-server</code> command line before you launch:
+    </p>
+    <pre><code>uvx rooflab doctor --check-cmd \
+  "llama-server -m model.gguf -ngl 99 -lm dio -fa on -ctk q8_0 -ctv q8_0 -c 32768"</code></pre>
+
+    <h2>Trap 5: Small-Kernel Dispatch Gaps &amp; LDS Bank Conflicts on Large MoEs</h2>
+    <p>
+      On a 54 GB MoE model (<code>NemoChonk-95B</code>, <code>llama.cpp</code> on ROCm 10.2), live hardware counter and ATT traces in <a href="https://github.com/scientist42-lab/strix-halo-silicon-atlas">strix-halo-silicon-atlas</a> show where time actually goes beyond raw memory bandwidth:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Workload</th>
+            <th>Measured Hardware Bottleneck</th>
+            <th>Implication</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>tg16</code> decode</td><td><code>9.3%</code> of active GPU time spent in &lt;10 us dispatch gaps</td><td>Fixed per-dispatch latency scales up as quants shrink</td></tr>
+          <tr><td>Speculative MTP decode</td><td><code>20.1%</code> of active GPU time in eager dispatch gaps</td><td>Graph replay or kernel fusion matters more than raw ALU</td></tr>
+          <tr><td><code>pp512</code> prefill</td><td><code>2.00 billion</code> LDS bank-conflict cycles (<code>99.8%</code> in two kernels)</td><td>Minimal LDS stride padding drives conflicts to 0% in microkernels</td></tr>
+          <tr><td><code>mmvq&lt;Q8_0&gt;</code> decode</td><td><code>98.8%</code> to <code>99.4%</code> of stalls on one <code>s_waitcnt vmcnt(2)</code></td><td>True memory latency/bandwidth wall, not ALU limited</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><strong>Epistemic scope:</strong> The hardware counter facts (<code>amd_df</code> MALL hit rates, <code>dlc</code> semantics, <code>185/255</code> live ROCm 10.2 PMUs, and <code>NemoChonk-95B</code> ATT stalls) were measured on one Linux 7.3.9 + ROCm 10.2 Strix Halo board and verified with offline reproducibility checks in <code>strix-halo-silicon-atlas</code>. Exact <code>tok/s</code> and HIP-graph behavior still vary across ROCm versions, Mesa RADV releases, and BIOS STAPM profiles, so always run a local AB/BA comparison (Vulkan vs HIP) with <code>rooflab probe --engine</code>.</p>
+    </div>
+
+    <h2>References &amp; Tools</h2>
+    <ul>
+      <li>Full PMU catalog, JSON traces, and SVG figures: <a href="https://github.com/scientist42-lab/strix-halo-silicon-atlas">github.com/scientist42-lab/strix-halo-silicon-atlas</a></li>
+      <li>Strix Halo field playbook &amp; build scripts: <a href="https://github.com/scientist42-lab/rooflab/blob/main/docs/HARDWARE_GUIDES.md">rooflab/docs/HARDWARE_GUIDES.md</a></li>
+      <li>Next guide: <a href="/articles/why-local-llm-benchmarks-lie/">Why Local LLM Benchmarks Lie</a></li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Scientist42 | AMD Strix Halo (gfx1151) Field Notes</span>
+      <span><a href="/">Home</a> | <a href="/rooflab/">rooflab</a> | <a href="https://github.com/scientist42-lab/strix-halo-silicon-atlas">Silicon Atlas</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling, VmSwap &amp; Counterbalanced A/B | Scientist42</title>
+  <meta name="description" content="Why single-number local LLM tok/s benchmarks mislead: NVIDIA P2 clock clamps, GDDR6X Field 82 thermal throttling, VmSwap stalls, and how rooflab shootout enforces AB/BA parity.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Scientist42">
+  <meta property="og:title" content="Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling &amp; Counterbalanced A/B">
+  <meta property="og:description" content="How to measure real GPU rooflines, Joules/token, VmSwap = 0, and exact permutation p-values instead of benchmarking thermal drift.">
+  <meta property="og:url" content="https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/">
+  <meta property="og:image" content="https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@scientist42lab">
+  <meta name="twitter:title" content="Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling &amp; VmSwap">
+  <meta name="twitter:description" content="Hardware physics checks every local LLM benchmark needs: P2 state, Field 82 memory temp, VmSwap=0, J/tok, and AB/BA permutation tests.">
+  <meta name="twitter:image" content="https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/rooflab-logo.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling, VmSwap & Counterbalanced A/B",
+        "description": "Concrete hardware failure modes that distort local LLM inference benchmarks and the exact conservation checks enforced by rooflab doctor and rooflab shootout.",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "url": "https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/",
+        "mainEntityOfPage": "https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/",
+        "image": "https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png",
+        "author": {
+          "@type": "Person",
+          "@id": "https://scientist42-lab.github.io/#person",
+          "name": "Scientist42",
+          "url": "https://scientist42-lab.github.io/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Scientist42", "item": "https://scientist42-lab.github.io/"},
+          {"@type": "ListItem", "position": 2, "name": "Why Local LLM Benchmarks Lie", "item": "https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/images/rooflab-logo.svg" alt="Scientist42 logo" width="28" height="28">
+        <span>Scientist42</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/rooflab/">rooflab CLI</a>
+        <a href="/articles/lossless-speculative-drafters-llamacpp/">Drafters</a>
+        <a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">Strix Halo</a>
+        <a href="/articles/why-local-llm-benchmarks-lie/" aria-current="page">Benchmark Physics</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Scientist42</a><span>/</span><span>Why Local LLM Benchmarks Lie</span>
+    </nav>
+
+    <h1>Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling, VmSwap &amp; Counterbalanced A/B</h1>
+    <p class="meta-line">By <a href="/">Scientist42</a> | Published 2026-12-27 | Applies to: llama.cpp, vLLM, SGLang, Ollama, MLX, custom engines</p>
+
+    <p class="lead">
+      Local AI hardware is widely undermeasured. Plenty of quantization comparisons and kernel tweaks chase 2-4% gains on a machine silently losing 10-35% to a P2 memory-clock clamp, backside GDDR6X thermal throttling, or Linux page-cache stalls. You cannot optimize a stack you have not anchored to physical limits.
+    </p>
+
+    <h2>First Principles: One Concrete Decode Calculation</h2>
+    <p>
+      During batch-1 autoregressive decode, every generated token streams the active model weights plus the current KV cache through GPU memory bandwidth. For a sparse MoE model with <code>3.2 GiB</code> of active weights per token running on an RTX 3090 with <code>~862 GB/s</code> measured GDDR6X read bandwidth (before KV cache and kernel overhead):
+    </p>
+    <pre><code>Physical weight-only ceiling = 862 GB/s / 3.436 GB/tok ~= 250.9 tok/s (plain, K=0)</code></pre>
+    <p>
+      If a benchmark reports <code>140 tok/s</code>, there is real structural headroom (launch overhead, uncoalesced reads, suboptimal quant kernels, or host sync stalls). If it reports <code>235 tok/s</code> at plain decode, no pure matrix-kernel tweak will double it without changing the bytes moved per token (speculative decoding, smaller active quant, or KV compression).
+    </p>
+
+    <h2>Five Hidden Confounders That Fake Speedups</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Confounder</th>
+            <th>What Actually Happens</th>
+            <th>How to Catch It</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. NVIDIA P2 Clock Clamp</strong></td>
+            <td>CUDA compute contexts frequently drop from P0 to P2, cutting GDDR6X memory clock by 5% to 12% and dragging every memory-bound decode down with it.</td>
+            <td><code>rooflab doctor</code> (checks <code>nvmlDeviceGetPerformanceState</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>2. Backside GDDR6X Thermal Throttling</strong></td>
+            <td>On cards like the RTX 3090, core GPU temperature can read a calm <code>68-72 C</code> while backside VRAM hits <code>105-110 C</code> and throttles silently during warm runs.</td>
+            <td><code>rooflab doctor</code> (NVML Field 82 <code>NVML_FI_DEV_MEMORY_TEMP</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>3. AAA / BBB Order Drift</strong></td>
+            <td>Running baseline 3 times on a warm GPU and candidate 3 times after a cooldown (or vice versa) turns a 6% boost-clock droop into a fake kernel win.</td>
+            <td>Counterbalanced <code>AB, BA, AB, BA, AB, BA</code> pairs with exact permutation p-value (<code>rooflab stats ab</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>4. Host Swap &amp; Page-Cache Thrashing</strong></td>
+            <td>On 32 GiB laptops loading a 19.5 GiB <code>mmap</code> model, default <code>--cache-ram 4096</code> caused <code>1,677.8</code> major page faults; capping <code>--cache-ram 512</code> drove <code>majflt</code> to <code>0.0</code> and kept <code>VmSwap = 0 kB</code>.</td>
+            <td>Monitor <code>/proc/&lt;pid&gt;/status</code> (<code>VmSwap == 0 kB</code>, <code>majflt == 0</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>5. Silent Output Drift</strong></td>
+            <td>Faster custom engines or aggressive quants sometimes silently change chat templates, drop thinking tags, or alter logits while claiming "same model".</td>
+            <td>Exact SHA / CER / logit-level parity gate alongside throughput</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Reproducible Cross-Engine Referee: <code>rooflab shootout</code></h2>
+    <p>
+      Instead of comparing cherry-picked screenshots from two different runs, <a href="/rooflab/">rooflab v0.6.6</a> includes a zero-dependency cross-engine shootout runner that hits any two OpenAI-compatible servers (<code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>, <code>Ollama</code>, <code>MLX</code>, or custom C++ engines) on the exact same prompts and context lengths in alternating <code>AB/BA</code> order:
+    </p>
+    <pre><code>pip install rooflab
+
+# 1. Audit host silicon first (P2 clamp, Field 82 temp, PCIe, ReBAR, AMD TTM, swap)
+rooflab doctor
+
+# 2. Run a counterbalanced cross-engine AB/BA shootout with parity + J/tok telemetry
+rooflab shootout \
+  --label-a llama.cpp --url-a http://127.0.0.1:8080/v1 \
+  --label-b engine-b  --url-b http://127.0.0.1:8081/v1 \
+  --model my-model --pairs 6 --max-tokens 256 \
+  --out-json shootout.json --out-md shootout.md --out-svg shootout.svg</code></pre>
+
+    <p>
+      Every shootout receipt records paired <code>tok/s</code>, exact permutation <code>p_perm</code>, <code>TTFT p50</code>, hardware energy (<code>J/tok</code> via NVML/RAPL where available), peak VRAM, <code>VmSwap</code>, and automatic parity checks so an arm that drifts in output cannot quietly win on speed.
+    </p>
+
+    <div class="callout">
+      <p><strong>Negative control discipline:</strong> Good performance engineering deletes neutral or losing changes instead of hiding them behind opt-in flags. For example, on a 32 GiB hybrid CUDA laptop, testing <code>--load-mode none</code> against <code>mmap</code> produced <code>9.68x</code> slower cold loads and <code>-18.44%</code> slower decode (<code>0/4</code> wins), so it was rejected and logged in the public falsifications ledger rather than carried forward.</p>
+    </div>
+
+    <h2>Continue Reading</h2>
+    <ul>
+      <li><a href="/rooflab/">rooflab CLI documentation and verified silicon matrix</a></li>
+      <li><a href="/articles/lossless-speculative-drafters-llamacpp/">Lossless Speculative Drafters for Gemma-4-26B, Qwen4-35B &amp; Chandra-OCR-2</a></li>
+      <li><a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">AMD Strix Halo (gfx1151) llama.cpp Performance Traps</a></li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Scientist42 | Benchmark Physics</span>
+      <span><a href="/">Home</a> | <a href="/rooflab/">rooflab</a> | <a href="https://github.com/scientist42-lab/rooflab">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

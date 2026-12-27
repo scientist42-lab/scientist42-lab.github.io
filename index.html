@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scientist42 | Local AI Systems, GPU Roofline Physics &amp; Lossless Drafters</title>
+  <meta name="description" content="Scientist42 builds rooflab (GPU roofline and LLM inference benchmark CLI), AMD Strix Halo gfx1151 silicon measurements, and 100% lossless speculative drafters.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://scientist42-lab.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Scientist42">
+  <meta property="og:title" content="Scientist42 | Local AI Systems, GPU Roofline Physics &amp; Lossless Drafters">
+  <meta property="og:description" content="Open hardware-roofline diagnostics (rooflab), AMD Strix Halo gfx1151 PMU measurements, and 100% lossless speculative drafters for llama.cpp, vLLM, and SGLang.">
+  <meta property="og:url" content="https://scientist42-lab.github.io/">
+  <meta property="og:image" content="https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@scientist42lab">
+  <meta name="twitter:title" content="Scientist42 | Local AI Systems, GPU Roofline Physics &amp; Lossless Drafters">
+  <meta name="twitter:description" content="Hardware-grounded GPU roofline tooling, AMD Strix Halo silicon measurements, and 100% lossless speculative drafters.">
+  <meta name="twitter:image" content="https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/rooflab-logo.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://scientist42-lab.github.io/#website",
+        "url": "https://scientist42-lab.github.io/",
+        "name": "Scientist42",
+        "description": "Local AI systems, GPU roofline physics, AMD Strix Halo silicon telemetry, and 100% lossless speculative decoding drafters.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Person",
+        "@id": "https://scientist42-lab.github.io/#person",
+        "name": "Scientist42",
+        "alternateName": ["scientist42-lab", "scientist42lab"],
+        "url": "https://scientist42-lab.github.io/",
+        "description": "Independent developer and researcher working on physics, math, GPU/APU roofline measurements, llama.cpp optimization, and lossless speculative decoding drafters.",
+        "sameAs": [
+          "https://github.com/scientist42-lab",
+          "https://huggingface.co/Scientist42",
+          "https://x.com/scientist42lab",
+          "https://pypi.org/project/rooflab/",
+          "https://ko-fi.com/scientist42"
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/images/rooflab-logo.svg" alt="Scientist42 rooflab mark" width="28" height="28">
+        <span>Scientist42</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/" aria-current="page">Home</a>
+        <a href="/rooflab/">rooflab CLI</a>
+        <a href="/articles/lossless-speculative-drafters-llamacpp/">Drafters</a>
+        <a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">Strix Halo</a>
+        <a href="/articles/why-local-llm-benchmarks-lie/">Benchmark Physics</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Scientist42</h1>
+    <p class="lead">
+      Physics, math, and local AI systems: measuring real GPU and APU memory limits, checking hardware counters when a benchmark looks off, and publishing open tools and 100% lossless speculative drafters.
+    </p>
+
+    <div class="social-row" aria-label="Official profiles">
+      <a class="pill" rel="me" href="https://github.com/scientist42-lab">GitHub: scientist42-lab</a>
+      <a class="pill" rel="me" href="https://huggingface.co/Scientist42">Hugging Face: Scientist42</a>
+      <a class="pill" rel="me" href="https://x.com/scientist42lab">X: @scientist42lab</a>
+      <a class="pill" rel="me" href="https://pypi.org/project/rooflab/">PyPI: rooflab</a>
+      <a class="pill" rel="me" href="https://ko-fi.com/scientist42">Ko-fi</a>
+    </div>
+
+    <h2>Open Projects</h2>
+    <div class="grid">
+      <article class="card">
+        <span class="tag">Python CLI + CUDA (MIT)</span>
+        <h3><a href="/rooflab/">rooflab (v0.6.6)</a></h3>
+        <p>
+          Zero-dependency hardware-roofline, telemetry, pre-upload drafter audit, and counterbalanced A/B benchmarking CLI across llama.cpp, vLLM, SGLang, Ollama, and MLX, plus optional 0-spill CUDA kernels.
+        </p>
+        <div class="card-links">
+          <a href="/rooflab/">Overview</a>
+          <a href="https://github.com/scientist42-lab/rooflab">GitHub</a>
+          <a href="https://pypi.org/project/rooflab/">PyPI</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="tag">Hugging Face Weights</span>
+        <h3><a href="/articles/lossless-speculative-drafters-llamacpp/">Lossless Speculative Drafters</a></h3>
+        <p>
+          Drop-in 100% lossless (TVD = 0, frozen target) MTP and multimodal DFlash drafters for Gemma-4-26B, Qwen4-35B-A3B, and Chandra-OCR-2 across llama.cpp, vLLM, and SGLang.
+        </p>
+        <div class="card-links">
+          <a href="/articles/lossless-speculative-drafters-llamacpp/">Field Guide</a>
+          <a href="https://huggingface.co/Scientist42">Hugging Face</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="tag">ROCm 10.2 / Linux PMU</span>
+        <h3><a href="https://github.com/scientist42-lab/strix-halo-silicon-atlas">strix-halo-silicon-atlas</a></h3>
+        <p>
+          Live-silicon microarchitecture and counter audit for AMD Strix Halo (gfx1151, Radeon 8060S + Zen 5): 32 MiB MALL via amd_df, dlc bypass, 2 MiB THP TLB reach, and 185/255 ROCm PMUs verified.
+        </p>
+        <div class="card-links">
+          <a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">Strix Halo Traps</a>
+          <a href="https://github.com/scientist42-lab/strix-halo-silicon-atlas">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="tag">Lean 4 + LRAT + Exact LP</span>
+        <h3><a href="https://github.com/scientist42-lab/f2-short-product-schemes">f2-short-product-schemes</a></h3>
+        <p>
+          Certified bilinear rank bounds and exact multiplication schemes for small polynomial products, matrices, and tensors over F2 and F3 with machine-checked certificates.
+        </p>
+        <div class="card-links">
+          <a href="https://github.com/scientist42-lab/f2-short-product-schemes">GitHub</a>
+        </div>
+      </article>
+    </div>
+
+    <h2>Technical Field Notes</h2>
+    <p>Short, reproducible write-ups focused on concrete local inference problems, measured on real silicon with negative controls included.</p>
+    <ul class="article-list">
+      <li>
+        <h3><a href="/articles/lossless-speculative-drafters-llamacpp/">Lossless Speculative Drafters for Gemma-4-26B, Qwen4-35B &amp; Chandra-OCR-2 in llama.cpp</a></h3>
+        <p>Why default 65K ascending slicing causes 15.23% German OOV misses on Gemma-4-26B, how a 1.3 GiB Qwen4 drafter recovers +384 MiB VRAM at 112K context, and how to validate drafters before upload with <code>rooflab drafter-audit</code>.</p>
+        <span class="meta-line">Published 2026-12-27 | Speculative Decoding, GGUF, llama.cpp, vLLM</span>
+      </li>
+      <li>
+        <h3><a href="/articles/amd-strix-halo-gfx1151-llamacpp-performance-traps/">AMD Strix Halo (gfx1151) llama.cpp Traps: 32 MiB MALL, TTM, -lm dio &amp; Silent FlashAttention Fallbacks</a></h3>
+        <p>Measured Radeon 8060S memory hierarchy (986.8 GB/s MALL vs 215.7 GB/s LPDDR5X), Linux TTM 112 GiB pool configuration, Direct I/O (<code>-lm dio</code>), and catching silent dense-attention fallbacks via <code>rooflab doctor --check-cmd</code>.</p>
+        <span class="meta-line">Published 2026-12-27 | AMD Strix Halo, ROCm, Vulkan, Unified Memory</span>
+      </li>
+      <li>
+        <h3><a href="/articles/why-local-llm-benchmarks-lie/">Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling, VmSwap &amp; Counterbalanced A/B</a></h3>
+        <p>Most single-number token/s claims measure thermal drift, P2 memory-clock clamps, or host page-cache stalls. How to audit physical limits, Joules/token, and cross-engine parity with <code>rooflab doctor</code> and <code>rooflab shootout</code>.</p>
+        <span class="meta-line">Published 2026-12-27 | GPU Roofline, RTX 3090, Benchmarking, Energy</span>
+      </li>
+    </ul>
+
+    <h2>Collaboration &amp; Hardware Testing</h2>
+    <p>
+      I keep these tools open under MIT and rely on real measurements across diverse GPUs, APUs, and Macs. You can add your machine to the <a href="https://github.com/scientist42-lab/rooflab/blob/main/docs/HARDWARE_MATRIX.md">Verified Hardware Matrix</a> in 10 seconds with <code>uvx rooflab probe --detect-only --submit-url</code>, open an issue on GitHub, or reach out via <a href="https://x.com/scientist42lab">X (@scientist42lab)</a> or <code>scientist42lab@gmail.com</code>.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Scientist42 (scientist42-lab)</span>
+      <span><a href="/rooflab/">rooflab</a> | <a href="https://github.com/scientist42-lab">GitHub</a> | <a href="https://huggingface.co/Scientist42">Hugging Face</a> | <a href="/sitemap.xml">Sitemap</a></span>
+    </div>
+  </footer>
+</body>
+</html>
