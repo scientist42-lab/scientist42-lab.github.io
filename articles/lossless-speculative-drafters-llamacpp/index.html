@@ -29,7 +29,7 @@
         "headline": "Lossless Speculative Drafters for Gemma-4-26B, Qwen4-35B & Chandra-OCR-2 in llama.cpp",
         "description": "First-principles vocabulary and VRAM analysis, counterbalanced RTX 3090 benchmarks, launch commands, and honest limits for three 100% lossless speculative drafters.",
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-27",
+        "dateModified": "2026-12-28",
         "url": "https://scientist42-lab.github.io/articles/lossless-speculative-drafters-llamacpp/",
         "mainEntityOfPage": "https://scientist42-lab.github.io/articles/lossless-speculative-drafters-llamacpp/",
         "image": "https://scientist42-lab.github.io/assets/images/gemma-4-26b-balanced-65k-drafter-rtx3090.png",
@@ -127,7 +127,7 @@ llama-server \
   --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0 \
   -ngl 99 -ngld 99 -fa on -ctk q8_0 -ctv q8_0 -ctkd q8_0 -ctvd q8_0 \
   -c 32768 --jinja --port 8080</code></pre>
-    <p><strong>Limits:</strong> Evaluated on English, German, code, math, and JSON (CJK/Cyrillic OOV not yet tested). Also note that the initial GGUF export carried a <code>131072</code> header context field vs <code>262144</code> in stock MTP; that real user catch led directly to adding <code>rooflab drafter-audit</code>.</p>
+    <p><strong>Limits:</strong> Evaluated on English, German, code, math, and JSON (CJK/Cyrillic OOV not yet tested). The initial GGUF export carried a <code>131072</code> header context field vs <code>262144</code> in stock MTP; that real user catch led directly to adding <code>rooflab drafter-audit</code>, and the published HF file is now updated to <code>262144</code> with bit-identical tensors (<code>10/10 PASS</code>).</p>
 
     <h2>2. Qwen4-35B-A3B: 1.3 GiB Full-256-Expert OPD Drafter for 24 GB Cards</h2>
     <p>
@@ -195,10 +195,8 @@ llama-server \
       Header mismatches (like a smaller <code>context_length</code>, misaligned <code>d2t</code> sidecar sizes, or tokenizer drift) are easy to miss during conversion. In <a href="/rooflab/">rooflab</a> (v0.6.6+), you can audit any target + draft GGUF pair with 0 MiB VRAM before publishing:
     </p>
     <pre><code>pip install rooflab
-rooflab drafter-audit \
+rooflab drafter-audit ./draft-model.gguf \
   --target ./target-model.gguf \
-  --draft ./draft-model.gguf \
-  --sidecar ./draft-sidecar.gguf \
   --readme ./README.md</code></pre>
 
     <h2>Links &amp; Next Reads</h2>

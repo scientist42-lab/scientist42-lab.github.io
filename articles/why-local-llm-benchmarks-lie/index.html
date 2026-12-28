@@ -29,7 +29,7 @@
         "headline": "Why Local LLM Benchmarks Lie: P2 Clamps, GDDR6X Throttling, VmSwap & Counterbalanced A/B",
         "description": "Concrete hardware failure modes that distort local LLM inference benchmarks and the exact conservation checks enforced by rooflab doctor and rooflab shootout.",
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-27",
+        "dateModified": "2026-12-28",
         "url": "https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/",
         "mainEntityOfPage": "https://scientist42-lab.github.io/articles/why-local-llm-benchmarks-lie/",
         "image": "https://scientist42-lab.github.io/assets/images/rooflab-rtx3090-decode-limits.png",
@@ -140,10 +140,10 @@ rooflab doctor
 
 # 2. Run a counterbalanced cross-engine AB/BA shootout with parity + J/tok telemetry
 rooflab shootout \
-  --label-a llama.cpp --url-a http://127.0.0.1:8080/v1 \
-  --label-b engine-b  --url-b http://127.0.0.1:8081/v1 \
-  --model my-model --pairs 6 --max-tokens 256 \
-  --out-json shootout.json --out-md shootout.md --out-svg shootout.svg</code></pre>
+  --arm llama.cpp=http://127.0.0.1:8080/v1 \
+  --arm engine-b=http://127.0.0.1:8081/v1 \
+  --contexts 1024,16384 --pairs 6 --max-tokens 128 \
+  --out-dir ./shootout-report</code></pre>
 
     <p>
       Every shootout receipt records paired <code>tok/s</code>, exact permutation <code>p_perm</code>, <code>TTFT p50</code>, hardware energy (<code>J/tok</code> via NVML/RAPL where available), peak VRAM, <code>VmSwap</code>, and automatic parity checks so an arm that drifts in output cannot quietly win on speed.
